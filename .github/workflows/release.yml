@@ -27,7 +27,14 @@ jobs:
           - name: opensuse
             image: opensuse/tumbleweed
             file: hotspotd-opensuse.noarch.rpm
-            setup: zypper --non-interactive install --no-recommends git tar gzip make python3 rpm-build systemd-rpm-macros
+            # The openSUSE mirrors time out now and then, so try a few times.
+            setup: |
+              n=0
+              until zypper --non-interactive install --no-recommends git tar gzip make python3 rpm-build systemd-rpm-macros; do
+                n=$((n + 1))
+                [ "$n" -lt 4 ] || exit 1
+                sleep 30
+              done
             build: packaging/rpm/build-rpm.sh hotspotd-opensuse.noarch.rpm
             install: zypper --non-interactive --no-gpg-checks install --allow-unsigned-rpm ./hotspotd-opensuse.noarch.rpm
           - name: fedora
