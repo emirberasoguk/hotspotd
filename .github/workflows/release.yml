@@ -1,0 +1,79 @@
+# Builds and installs every package on each push. A tag like v0.1.1 also publishes them.
+name: packages
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/test.yml
+
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: opensuse
+            image: opensuse/tumbleweed
+            file: hotspotd-opensuse.noarch.rpm
+            setup: zypper --non-interactive install --no-recommends git tar gzip make python3 rpm-build systemd-rpm-macros
+            build: packaging/rpm/build-rpm.sh hotspotd-opensuse.noarch.rpm
+            install: zypper --non-interactive --no-gpg-checks install --allow-unsigned-rpm ./hotspotd-opensuse.noarch.rpm
+          - name: fedora
+            image: fedora:latest
+            file: hotspotd-fedora.noarch.rpm
+            setup: dnf -y install git tar gzip make python3 rpm-build systemd-rpm-macros
+            build: packaging/rpm/build-rpm.sh hotspotd-fedora.noarch.rpm
+            install: dnf -y install ./hotspotd-fedora.noarch.rpm
+          - name: debian
+            image: debian:stable
+            file: hotspotd.deb
+            setup: apt-get update && apt-get install -y git make python3
+            build: packaging/deb/build-deb.sh
+            install: apt-get install -y ./hotspotd.deb
+    steps:
+      # git and tar are for actions/checkout, which runs inside the container.
+      - run: ${{ matrix.setup }}
+      - uses: actions/checkout@v5
+      - name: the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          grep -qx "__version__ = \"${GITHUB_REF_NAME#v}\"" hotspotd/__init__.py
+          grep -Eq "^Version: +${GITHUB_REF_NAME#v}$" packaging/rpm/hotspotd.spec
+      - run: ${{ matrix.build }}
+      - name: the package installs and runs
+        run: |
+          ${{ matrix.install }}
+          cd / && hotspotd --version && command -v hostapd dnsmasq iw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.file }}
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [test, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: |
+          cd dist && sha256sum -- * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" ./* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
