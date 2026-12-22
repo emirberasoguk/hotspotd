@@ -1,6 +1,6 @@
 # Maintainer: Emir Bera Soğuk <emirberasoguk@proton.me>
 pkgname=hotspotd
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="WiFi access point manager that tells you why it cannot start"
 arch=('any')
@@ -10,7 +10,7 @@ depends=('python' 'hostapd' 'iw' 'iproute2' 'dnsmasq')
 optdepends=('firewalld: NAT through firewalld'
             'nftables: NAT without firewalld')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('60d0f7a1c81362472b8c89aeaa9e3c279579d4bac2f85af7589901930ed4c2c7')
+sha256sums=('a6bb14c5da3f0c43abb0f824e4fe3555ecbc51b3b92966e585ab13be59d250fc')
 
 check() {
   make -C "$pkgname-$pkgver" test
