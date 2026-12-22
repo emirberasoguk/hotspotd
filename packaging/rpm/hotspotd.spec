@@ -5,12 +5,12 @@
 # %%{_prefix}/lib/hotspotd and a tiny launcher on PATH that points
 # PYTHONPATH at them. hotspotd has no build step and no runtime
 # dependencies beyond the Python standard library; the hotspot itself
-# needs hostapd/dnsmasq/iw at run time, which `hotspotd doctor` checks
-# for and reports, so they are recommended rather than required.
+# needs hostapd/dnsmasq/iw at run time, so one install command brings
+# everything in.
 #
 
 Name:           hotspotd
-Version:        0.1.0
+Version:        0.1.1
 Release:        0
 Summary:        A WiFi access point manager for Linux that tells you why it cannot start
 License:        MIT
@@ -20,18 +20,14 @@ BuildArch:      noarch
 
 BuildRequires:  make
 BuildRequires:  python3 >= 3.9
-%{?systemd_ordering}
-%if 0%{?suse_version}
 BuildRequires:  systemd-rpm-macros
-%else
-%{?systemd_requires}
-%endif
+%{?systemd_ordering}
 
 Requires:       python3 >= 3.9
-Requires:       iproute2
-Recommends:     hostapd
-Recommends:     dnsmasq
-Recommends:     iw
+Requires:       (iproute2 or iproute)
+Requires:       hostapd
+Requires:       dnsmasq
+Requires:       iw
 
 %description
 hotspotd turns a wireless interface into an access point with hostapd and
@@ -77,6 +73,9 @@ whose network is down.
 %else
 %systemd_postun_with_restart hotspotd.service
 %endif
+
+%check
+make test
 
 %files
 %license LICENSE
