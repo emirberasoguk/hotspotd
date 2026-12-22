@@ -4,6 +4,14 @@ All notable changes to hotspotd are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-22
+
+### Added
+- Packages on the releases page: an RPM for openSUSE, an RPM for Fedora and a
+  `.deb` for Debian and Ubuntu. Each one is installed in its own distribution
+  before it is published.
+- A `PKGBUILD` for Arch in `packaging/aur`.
+
 ## [0.1.0] - 2026-09-09
 
 First release.
@@ -37,4 +45,5 @@ First release.
 - man page, bash and zsh completion, systemd unit, `make install`, and a
   `pyproject.toml` for `pip install .`.
 
+[0.1.1]: https://github.com/emirberasoguk/hotspotd/releases/tag/v0.1.1
 [0.1.0]: https://github.com/emirberasoguk/hotspotd/releases/tag/v0.1.0

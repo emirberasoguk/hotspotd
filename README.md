@@ -29,7 +29,7 @@ blocked - fix the ✗ items above
 Every other tool, in that situation, says `Your adapter can not transmit to
 channel 48`, or nothing at all.
 
-> **Status:** 0.1.0. Verified end to end on Intel AX201 / iwlwifi, openSUSE
+> **Status:** 0.1.1. Verified end to end on Intel AX201 / iwlwifi, openSUSE
 > Tumbleweed, kernel 6.18, AppArmor enforcing, firewalld. Parsers and
 > diagnosis are covered by tests against captured hardware output; the
 > start/stop path needs testing on more radios and distributions.
@@ -151,6 +151,39 @@ step. That is deliberate: hotspotd has to work on a machine whose network is
 down, which is exactly when a package manager cannot fetch anything.
 
 ## Install
+
+The commands download the latest release and pull in the dependencies.
+
+**openSUSE** ([RPM](https://github.com/emirberasoguk/hotspotd/releases/latest/download/hotspotd-opensuse.noarch.rpm))
+
+```sh
+curl -fLO https://github.com/emirberasoguk/hotspotd/releases/latest/download/hotspotd-opensuse.noarch.rpm
+sudo zypper install --allow-unsigned-rpm ./hotspotd-opensuse.noarch.rpm
+```
+
+**Fedora** ([RPM](https://github.com/emirberasoguk/hotspotd/releases/latest/download/hotspotd-fedora.noarch.rpm))
+
+```sh
+curl -fLO https://github.com/emirberasoguk/hotspotd/releases/latest/download/hotspotd-fedora.noarch.rpm
+sudo dnf install ./hotspotd-fedora.noarch.rpm
+```
+
+**Debian, Ubuntu** ([.deb](https://github.com/emirberasoguk/hotspotd/releases/latest/download/hotspotd.deb))
+
+```sh
+curl -fLO https://github.com/emirberasoguk/hotspotd/releases/latest/download/hotspotd.deb
+sudo apt install ./hotspotd.deb
+```
+
+**Arch**
+
+```sh
+git clone https://github.com/emirberasoguk/hotspotd
+cd hotspotd/packaging/aur
+makepkg -si
+```
+
+**From source**, with the packages under [Requirements](#requirements) installed:
 
 ```sh
 sudo make install       # binary, man page, systemd unit, shell completion
