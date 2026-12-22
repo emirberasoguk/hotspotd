@@ -10,7 +10,8 @@ on:
 jobs:
   suite:
     name: python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) has no Python 3.9 build.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
