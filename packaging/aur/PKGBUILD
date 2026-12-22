@@ -1,0 +1,23 @@
+# Maintainer: Emir Bera Soğuk <emirberasoguk@proton.me>
+pkgname=hotspotd
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="WiFi access point manager that tells you why it cannot start"
+arch=('any')
+url="https://github.com/emirberasoguk/hotspotd"
+license=('MIT')
+depends=('python' 'hostapd' 'iw' 'iproute2' 'dnsmasq')
+optdepends=('firewalld: NAT through firewalld'
+            'nftables: NAT without firewalld')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('60d0f7a1c81362472b8c89aeaa9e3c279579d4bac2f85af7589901930ed4c2c7')
+
+check() {
+  make -C "$pkgname-$pkgver" test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make install DESTDIR="$pkgdir" PREFIX=/usr
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
